@@ -1,19 +1,10 @@
 
-import json
-from pathlib import Path
-
 from ._version import __version__
 
-HERE = Path(__file__).parent.resolve()
-
-with (HERE / ".." / "packages" / "jupyterlab" / "package.json").open() as fid:
-    data = json.load(fid)
-
-def _jupyter_labextension_paths():
-    return [{
-        "src": "static",
-        "dest": data["name"]
-    }]
+# The JupyterLab frontend assets are installed via `data_files` into
+# `share/jupyter/labextensions` (see setup.py). We intentionally do not expose
+# `_jupyter_labextension_paths()` here because this package does not ship a
+# `labextension/` directory inside site-packages.
 
 
 

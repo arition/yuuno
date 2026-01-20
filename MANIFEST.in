@@ -1,8 +1,9 @@
 include AUTHORS.rst
 include CONTRIBUTING.rst
 include HISTORY.rst
-include LICENSE
-include README.rst
+include COPYING
+include COPYING.EXCEPTIONS
+include README
 
 recursive-include tests *
 recursive-include yuuno_ipython/static *

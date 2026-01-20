@@ -15,7 +15,7 @@
     "build:js-copy": "copyfiles -u 1 'src/**/*.js' lib"
   },
   "dependencies": {
-    "@jupyter-widgets/base": "^4.0.0",
+    "@jupyter-widgets/base": "^6.0.0",
     "@popperjs/core": "^2.11.2",
     "svelte-popperjs": "^1.2.8",
     "xterm": "^4.16.0",

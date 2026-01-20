@@ -8,7 +8,7 @@
 
 Yuuno = Jupyter + VapourSynth
 
-* Free software: MIT license
+* Free software: GNU Affero General Public License v3 (AGPLv3)
 * Documentation: https://yuuno.encode.moe/
 * Main Project Repository: https://sr.ht/~cid-chan/yuuno/
 * This Project has a GitHub mirror at: https://github.com/Irrational-Encoding-Wizardry/yuuno
@@ -45,6 +45,45 @@ Run tests:
 
     python -m pip install -r requirements_dev.txt
     pytest
+
+Install (users)
+-------------
+
+If you install Yuuno from a published wheel/sdist, you should not need Node/Yarn.
+
+    python -m pip install -U yuuno
+
+Install from a source checkout
+-----------------------------
+
+You can install from a git checkout without building the frontend, but you will
+typically want to build/register the Jupyter integrations:
+
+    python -m pip install -e .
+    ./build.sh dev
+
+Packaging / releases
+-------------------
+
+Yuuno ships a prebuilt JupyterLab extension. To keep installs working for most
+users, the release artifacts should include the prebuilt assets.
+
+* Python build isolation requirements are defined in pyproject.toml.
+* Building the frontend still requires a system Node + Yarn.
+
+Recommended release workflow:
+
+1) Build an sdist (this triggers the JS build and bundles the prebuilt assets):
+
+    python setup.py sdist
+
+2) Build a wheel from that sdist:
+
+    python -m pip wheel dist/yuuno-*.tar.gz -w dist/
+
+If you explicitly want to force a JS build during packaging, set:
+
+    YUUNO_BUILD_JS=1
 
 Features
 --------

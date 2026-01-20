@@ -1,0 +1,10 @@
+[build-system]
+# PEP-517 build isolation will install these into the temporary build env.
+# We include JupyterLab because the JS build uses `jupyter labextension build`.
+# Note: Node/Yarn are still required on the system when building JS assets.
+requires = [
+  "setuptools>=61",
+  "wheel",
+  "jupyterlab>=4,<5",
+]
+build-backend = "setuptools.build_meta"

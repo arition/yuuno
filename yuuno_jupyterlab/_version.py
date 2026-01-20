@@ -1,12 +1,14 @@
 import json
 from pathlib import Path
+from importlib import metadata
 
 __all__ = ["__version__"]
 
 def _fetchVersion():
     HERE = Path(__file__).parent.resolve()
 
-    for settings in  [HERE / ".." / "packages" / "jupyterlab" / "package.json"]:
+    # Dev / source tree: read from the JS package.json when available.
+    for settings in [HERE / ".." / "packages" / "jupyterlab" / "package.json"]:
         try:
             with settings.open() as f:
                 version = json.load(f)["version"]
@@ -18,6 +20,11 @@ def _fetchVersion():
         except FileNotFoundError:
             pass
 
-    raise FileNotFoundError(f"Could not find package.json under dir {HERE!s}")
+    # Installed package: fall back to the Python distribution version.
+    # `yuuno_jupyterlab` is shipped as part of the `yuuno` distribution.
+    try:
+        return metadata.version("yuuno")
+    except metadata.PackageNotFoundError:
+        return "0+unknown"
 
 __version__ = _fetchVersion()

@@ -52,12 +52,10 @@ class NPMBuild(build_py):
         yarn = shutil.which("yarn")
         if yarn is None:
             raise RuntimeError("Couldn't find Yarn.")
-        
-        lerna = shutil.which("lerna")
-        if lerna is None:
-            raise RuntimeError("Couldn't find Lerna.")
 
-        return yarn, lerna
+        # Lerna's legacy `bootstrap` command was removed in newer versions.
+        # This project uses Yarn workspaces, so a root `yarn install` is enough.
+        return yarn
 
     def popen(self, cmd, *args, **kwargs):
         self.announce(f"running command: {cmd}", level=INFO)
@@ -70,8 +68,15 @@ class NPMBuild(build_py):
         target_dir = os.path.join(cwd, self.TARGET_PATH)# "yuuno_ipython", "build")
         target_file = os.path.join(target_dir, self.SUCCESS_FILE)# "extension.js")
 
+        # Prefer prebuilt assets when they are present.
+        # This keeps `pip install .` working under PEP-517 build isolation,
+        # where Jupyter/Node tooling may not be available.
+        if os.path.exists(target_file) and not os.environ.get("YUUNO_FORCE_JS_BUILD", ""):
+            self.announce("Prebuilt javascript assets detected. Skipping JS build.", level=INFO)
+            return
+
         if os.path.exists(self.JS_PROJECT_PATH):
-            if os.path.exists(target_file):
+            if os.path.exists(target_dir):
                 self.announce(f"cleaning build target.", level=INFO)
                 import shutil
                 shutil.rmtree(target_dir)
@@ -88,8 +93,9 @@ class NPMBuild(build_py):
             return
 
         if os.path.exists(self.JS_PROJECT_PATH):
-            yarn, lerna = self.ensure_package_managers()
-            self.popen(f'"{lerna}" bootstrap')
+            yarn = self.ensure_package_managers()
+            # Install workspace deps at the repo root, then build each package.
+            self.popen(f'"{yarn}" install --frozen-lockfile', cwd=DIRNAME)
             self.popen(f'"{yarn}" run build', cwd=f"{DIRNAME}/packages/widgets")
             self.popen(f'"{yarn}" run build', cwd=f"{DIRNAME}/packages/jupyterlab")
             self.popen(f'"{yarn}" run build', cwd=f"{DIRNAME}/packages/notebook")
@@ -103,8 +109,11 @@ class NPMBuild(build_py):
 
 class SDistNPM(sdist):
     def run(self):
-        if not os.path.exists(os.path.join(DIRNAME, "yuuno_ipython", "build", "jupyter.js")):
-            self.run_command('build')
+        # Ensure prebuilt JS assets are present in the sdist.
+        # This keeps downstream installs (from the published sdist) from
+        # requiring Node/Yarn at install time.
+        if not os.path.exists(os.path.join(DIRNAME, "yuuno_jupyterlab", "static", "package.json")):
+            self.run_command('build_npm_lab')
         super().run()
 
 
@@ -119,7 +128,12 @@ class Install(install):
 class Build(build):
 
     def run(self):
-        self.run_command('build_npm_lab')
+        # Building JS assets during wheel builds is fragile under PEP-517 build
+        # isolation (missing Jupyter tooling, Node toolchain, etc.).
+        # Developers can run `./build.sh` / `./build.sh dev` explicitly, and
+        # packagers can opt in via an env var.
+        if os.environ.get("YUUNO_BUILD_JS", ""):
+            self.run_command('build_npm_lab')
         super().run()
 
 with open('README', encoding="utf8") as readme_file:
@@ -168,6 +182,9 @@ setup(
     url='https://github.com/Irrational-Encoding-Wizardry/yuuno',
     packages=find_packages(exclude=("tests", )),
     data_files=[
+        ("etc/jupyter/jupyter_server_config.d", [
+            "yuuno_jupyterlab/config/jupyter_server_config.d/yuuno-jupyterlab.json"
+        ]),
         ("share/jupyter/nbextensions", [
             "yuuno_ipython/static/extension/yuuno-platform.js"
         ]),

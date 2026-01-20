@@ -16,7 +16,10 @@ export class WidgetChannel<Receive extends Packet, Send extends Packet> implemen
         const buffers = ("buffers" in message ? message.buffers : []) || [];
         if ("buffers" in message) delete message["buffers"];
 
-        this.model.send(message, buffers);
+        // ipywidgets 8 (@jupyter-widgets/base v6) types constrain `send()`
+        // payloads to JSON-ish values. Our RPC packets are JSON-serializable,
+        // but the type system cannot prove it.
+        this.model.send(message as any, buffers as any);
     }
 
     /**
