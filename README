@@ -21,6 +21,31 @@ Start your journey here:
 * Installation <https://yuuno.encode.moe/ipython/installation.html>
 * Usage <https://yuuno.encode.moe/ipython/getting-started.html>
 
+Developer install (Python 3.12 / JupyterLab 4 / Notebook 7)
+----------------------------------------------------------
+
+This repository contains both Python code and a JS/TS monorepo that builds the
+JupyterLab extension and the classic notebook nbextension assets.
+
+Quick start (editable install + build assets + enable extensions):
+
+    python -m pip install -U pip
+    python -m pip install -e .
+    ./build.sh dev
+
+Notes:
+
+* On Notebook 7, the legacy `jupyter nbextension` command is not available.
+  `./build.sh dev` uses `nbclassic` to install/enable the classic nbextension.
+* If you only want to build the JS assets (no extension registration), run:
+
+    ./build.sh
+
+Run tests:
+
+    python -m pip install -r requirements_dev.txt
+    pytest
+
 Features
 --------
 
