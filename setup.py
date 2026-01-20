@@ -136,7 +136,7 @@ requirements = [
     "ipywidgets",
     "pillow",
     "psutil",
-    "audioop-lts"
+    "audioop-lts; python_version>='3.13'"
 ]
 
 test_requirements = []
